@@ -10,7 +10,6 @@ using MigaBrava.Datos;
 
 namespace MigaBrava.Controllers;
 
-[ResponseCache(NoStore = true)]
 public class AccesoController(TiendaDb db, IPasswordHasher<Administrador> hasher) : Controller
 {
     [HttpGet("/acceso")]

@@ -23,7 +23,7 @@ public class Edicion
     public Producto? Original { get; set; }
 }
 
-[Authorize(Roles = "Admin"), Route("admin"), ResponseCache(NoStore = true)]
+[Authorize(Roles = "Admin"), Route("admin")]
 public class CatalogoController(TiendaDb db) : Controller
 {
     private const string Ruta = "/admin/catalogo";

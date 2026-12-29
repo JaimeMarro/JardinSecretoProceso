@@ -26,7 +26,6 @@ public class Confirmacion
     public long Turno { get; set; }
 }
 
-[ResponseCache(NoStore = true)]
 public class CarritoController(TiendaDb db, Carrito carrito, Horario horario, IConfiguration config) : Controller
 {
     [HttpGet("/carrito")]

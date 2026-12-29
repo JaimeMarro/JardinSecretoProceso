@@ -4,7 +4,6 @@ using MigaBrava.Datos;
 
 namespace MigaBrava.Controllers;
 
-[ResponseCache(NoStore = true)]
 public class CartaController(TiendaDb db) : Controller
 {
     [HttpGet("/")]

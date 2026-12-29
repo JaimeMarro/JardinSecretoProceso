@@ -92,6 +92,13 @@ app.Use(async (context, next) =>
     await next();
 });
 app.UseStaticFiles();
+// Las vistas contienen datos de sesión y tokens de formulario específicos del visitante.
+app.Use(async (context, next) =>
+{
+    context.Response.Headers.CacheControl = "no-cache, no-store";
+    context.Response.Headers.Pragma = "no-cache";
+    await next();
+});
 app.UseRouting();
 app.UseRateLimiter();
 app.UseSession();

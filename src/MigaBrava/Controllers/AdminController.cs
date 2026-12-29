@@ -5,7 +5,7 @@ using MigaBrava.Datos;
 
 namespace MigaBrava.Controllers;
 
-[Authorize(Roles = "Admin"), Route("admin"), ResponseCache(NoStore = true)]
+[Authorize(Roles = "Admin"), Route("admin")]
 public class AdminController(TiendaDb db) : Controller
 {
     [HttpGet("")]
