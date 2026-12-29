@@ -1,0 +1,45 @@
+@model List<Pedido>
+@{
+    ViewData["Title"] = "Pedidos";
+    bool historial = ViewBag.Historial;
+    int pagina = ViewBag.Pagina;
+    string url = "/admin?historial=" + (historial ? "true" : "false") + "&pagina=";
+}
+<div class="fila titulo"><h1>Pedidos</h1><a class="enlace" href="@(url + pagina)">Actualizar</a></div>
+<div class="fila filtros">
+    <a href="/admin" class="@(!historial ? "activo" : "")">En curso</a><a href="/admin?historial=true" class="@(historial ? "activo" : "")">Historial</a>
+</div>
+@if (Model.Count == 0) { <p class="vacio panel">No hay pedidos en esta sección.</p> }
+<div class="pedidos">
+    @foreach (var p in Model)
+    {
+        <article class="panel">
+            <div class="fila"><h2>#@p.Id · $@p.Total.ToString("0.00")</h2><span class="estado">@p.Estado</span></div>
+            <p><b>@Horario.Fecha(p.Programado)</b> · @p.Modalidad</p>
+            <p>@p.Nombre · @p.Telefono<br/>@p.Direccion</p>
+            <partial name="_Detalle" model="p"/>
+            <div class="fila grupo">
+                @foreach (var estado in p.Siguientes)
+                {
+                    <form method="post" asp-antiforgery="true" action="/admin/estado/@p.Id" data-confirmar="@(estado == Estado.Cancelado ? "¿Cancelar este pedido?" : null)">
+                        <input type="hidden" name="estado" value="@estado"/>
+                        <input type="hidden" name="anterior" value="@p.Estado"/>
+                        <button class="@(estado == Estado.Cancelado ? "enlace" : "boton")">@(estado switch
+                        {
+                            Estado.Preparando => "Aceptar y preparar", Estado.Listo => "Marcar listo",
+                            Estado.Entregado => "Entregado", _ => "Cancelar"
+                        })</button>
+                    </form>
+                }
+            </div>
+        </article>
+    }
+</div>
+@if (ViewBag.Paginas > 1)
+{
+    <div class="fila gestion">
+        @if (pagina > 1) { <a href="@(url + (pagina - 1))">Anterior</a> }
+        <span>@pagina de @ViewBag.Paginas</span>
+        @if (pagina < ViewBag.Paginas) { <a href="@(url + (pagina + 1))">Siguiente</a> }
+    </div>
+}

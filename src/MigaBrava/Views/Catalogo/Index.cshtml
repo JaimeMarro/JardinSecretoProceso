@@ -1,0 +1,29 @@
+@model List<Categoria>
+@{ ViewData["Title"] = "Catálogo"; }
+<div class="fila titulo"><h1>Catálogo</h1>
+@if (Model.Count != 0) { <a class="boton" href="/admin/producto">Nuevo producto</a> }</div>
+<details class="panel categoria" open="@(Model.Count == 0)">
+    <summary>Nueva categoría</summary>
+    <partial name="_Categoria" model="@(new Categoria())"/>
+</details>
+@foreach (var categoria in Model)
+{
+    <section class="panel bloque">
+        <div class="fila"><h2>@categoria.Nombre</h2><small>@categoria.Productos.Count productos</small></div>
+        <details class="categoria">
+            <summary>Editar categoría</summary>
+            <partial name="_Categoria" model="categoria"/>
+            <form method="post" asp-antiforgery="true" action="/admin/categoria/@categoria.Id/eliminar" data-confirmar="¿Eliminar esta categoría?">
+                <button class="enlace">Eliminar categoría</button>
+            </form>
+        </details>
+        @foreach (var p in categoria.Productos)
+        {
+            <a class="fila ficha" href="/admin/producto/@p.Id">
+                <img src="@p.Imagen" loading="lazy" alt=""/>
+                <div><strong>@p.Nombre</strong><small>@(p.Disponible ? "Disponible" : "Oculto") · @p.Opciones.Count opciones</small></div>
+                <b>$@p.Precio.ToString("0.00")</b><span class="enlace">Editar</span>
+            </a>
+        }
+    </section>
+}

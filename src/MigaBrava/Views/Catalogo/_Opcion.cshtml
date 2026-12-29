@@ -1,0 +1,11 @@
+@model Opcion
+<form method="post" asp-antiforgery="true" action="/admin/producto/@Model.ProductoId/opcion" class="campos">
+    <input type="hidden" name="id" value="@Model.Id"/>
+    <label>Tipo<select name="tipo">
+        <option value="Sabor" selected="@(Model.Tipo == TipoOpcion.Sabor)">Sabor</option>
+        <option value="Extra" selected="@(Model.Tipo == TipoOpcion.Extra)">Extra</option>
+    </select></label>
+    <label>Nombre de opción<input name="nombre" value="@Model.Nombre" required maxlength="60"/></label>
+    <label>Precio adicional<input type="number" name="precio" value="@Model.Precio.ToString("0.00", CultureInfo.InvariantCulture)" min="0" max="99999" step="0.01" required/></label>
+    <button class="boton contorno">Guardar opción</button>
+</form>

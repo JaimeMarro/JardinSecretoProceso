@@ -1,0 +1,80 @@
+@inject Carrito Carrito
+@inject Horario Horario
+@inject IConfiguration Config
+@{
+    var admin = User.IsInRole("Admin");
+    var gestion = Context.Request.Path.StartsWithSegments("/admin");
+    var inicio = ViewContext.RouteData.Values["controller"]?.ToString() == "Carta";
+}
+<!doctype html>
+<html lang="es-SV">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="theme-color" content="#fffaf1"/>
+    <title>@ViewData["Title"] · Miga Brava</title>
+    <meta name="description" content="Hamburguesas, papas y bebidas de Miga Brava. Personaliza tu pedido y elige a qué hora disfrutarlo."/>
+    <link rel="icon" href="/marca.svg" type="image/svg+xml"/>
+    <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin/>
+    <link rel="stylesheet" href="/sitio.css" asp-append-version="true"/>
+    <script src="/sitio.js" defer asp-append-version="true"></script>
+</head>
+<body>
+<a href="#contenido" class="saltar">Saltar al contenido</a>
+<header class="barra">
+    <div class="ancho fila">
+        <a href="/" class="marca"><img src="/marca.svg" width="44" height="44" alt=""/>Miga Brava</a>
+        <nav aria-label="Principal" class="fila">
+            <a class="@(inicio ? "actual" : "")" href="/#menu">Menú</a>
+            <button data-abrir="ayuda">Cómo pedir</button>
+            <button data-abrir="horarios"><svg><use href="/iconos.svg#reloj"/></svg>Horarios</button>
+            @if (Carrito.Ultimo.HasValue) { <a href="/mi-pedido">Seguimiento</a> }
+            @if (admin) { <a href="/admin">Panel</a> }
+        </nav>
+        <div class="fila acciones">
+            <a href="/carrito" class="boton bolsa"><svg><use href="/iconos.svg#bolsa"/></svg><span>Mi pedido</span><b data-unidades>@Carrito.Actual.Cantidad</b></a>
+            <button class="movil" aria-label="Abrir navegación" aria-expanded="false" id="navegacion"><i></i><i></i><i></i></button>
+        </div>
+    </div>
+</header>
+<main class="ancho" id="contenido">
+    @if (gestion)
+    {
+        <div class="fila gestion">
+            <a href="/admin">Pedidos</a><a href="/admin/catalogo">Catálogo</a>
+            <form method="post" action="/salir" asp-antiforgery="true"><button class="enlace">Salir</button></form>
+        </div>
+    }
+    @if (TempData["Aviso"] is string mensaje)
+    {
+        <div class="aviso" role="status">@mensaje</div>
+    }
+    @RenderBody()
+</main>
+<footer>
+    <div class="ancho fila">
+        <div><strong>Miga Brava</strong> · El Salvador
+        @if (Config.GetValue<bool>("Tienda:Demo")) { <small>Restaurante ficticio · Demostración</small> }</div>
+        <button data-abrir="horarios"><svg><use href="/iconos.svg#reloj"/></svg> @Horario.Texto</button>
+        <a href="/admin">Administración</a>
+    </div>
+</footer>
+<dialog id="horarios" aria-labelledby="titulo-horario">
+    <button class="cerrar" data-cerrar aria-label="Cerrar">×</button>
+    <h2 id="titulo-horario">Horarios</h2>
+    <p><strong>@(Horario.Abierto ? "Abierto ahora" : "Cerrado ahora")</strong></p>
+    <p>Todos los días de @Horario.Apertura.ToString("00"):00 a @Horario.Cierre.ToString("00"):00, hora de El Salvador.</p>
+    <p>Puedes programar tu pedido para hoy o los próximos dos días. Elige una hora disponible al confirmar.</p>
+</dialog>
+<dialog id="ayuda" aria-labelledby="titulo-ayuda">
+    <button class="cerrar" data-cerrar aria-label="Cerrar">×</button>
+    <h2 id="titulo-ayuda">Cómo pedir</h2>
+    <ol><li>Elige tus favoritos, personaliza los sabores y añade extras.</li>
+    <li>Abre <strong>Mi pedido</strong> para revisar el total y las cantidades.</li>
+    <li>Elige entre recoger, comer en el local o recibir a domicilio. Selecciona tu horario y confirma.</li>
+    <li>Consulta el progreso en <strong>Seguimiento</strong> desde este navegador.</li></ol>
+    @if (Config.GetValue<bool>("Tienda:Demo")) { <p>Esta es una demostración. Usa datos ficticios. No se realizan cobros ni entregas reales.</p> }
+</dialog>
+<div id="notificacion" role="status" hidden></div>
+</body>
+</html>

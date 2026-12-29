@@ -1,0 +1,63 @@
+@model List<Producto>
+@{
+    ViewData["Title"] = "Menú";
+    var especial = Model.FirstOrDefault(p => p.Imagen == "/fotos/doble.webp") ?? Model.FirstOrDefault();
+    var iconos = new[] { "hamburguesas", "acompañamientos", "bebidas", "postres" };
+}
+@if (especial != null)
+{
+    var foto = especial.Imagen == "/fotos/doble.webp" ? "/fotos/portada.webp" : especial.Imagen;
+    <section class="portada @(foto == especial.Imagen ? "alternativa" : "")">
+        <img class="principal" src="@foto" fetchpriority="high" alt=""/>
+        <div class="oferta">
+            <span class="etiqueta"><svg><use href="/iconos.svg#estrella"/></svg> La favorita de la casa</span>
+            <h1>@especial.Nombre</h1>
+            <p>@especial.Descripcion</p>
+            <button class="boton amarillo" data-abrir="item-@especial.Id">Pedir ahora <svg><use href="/iconos.svg#flecha"/></svg></button>
+        </div>
+        <div class="precio-grande"><span>$@especial.Precio.ToString("0.00")</span></div>
+    </section>
+}
+<section id="menu" aria-labelledby="titulo-menu">
+    <div class="fila titulo">
+        <h2 id="titulo-menu">Nuestro menú</h2>
+        <label class="buscador"><svg><use href="/iconos.svg#buscar"/></svg>
+            <input type="search" id="buscar" placeholder="Buscar en el menú" aria-label="Buscar en el menú"/>
+        </label>
+    </div>
+    <div class="filtros fila" role="group" aria-label="Filtrar por categoría">
+        <button data-categoria="" aria-pressed="true"><svg><use href="/iconos.svg#todo"/></svg>Todo</button>
+        @foreach (var c in Model.Select(p => p.Categoria).DistinctBy(c => c.Id))
+        {
+            var icono = iconos.Contains(c.Nombre.ToLowerInvariant()) ? c.Nombre.ToLowerInvariant() : "lista";
+            <button data-categoria="@c.Id" aria-pressed="false"><svg><use href="/iconos.svg#@icono"/></svg>@c.Nombre</button>
+        }
+    </div>
+    <div class="rejilla">
+        @foreach (var p in Model)
+        {
+            <article class="tarjeta" data-grupo="@p.CategoriaId">
+                <img width="508" height="336" loading="@(p == especial ? "eager" : "lazy")" src="@p.Imagen" alt=""/>
+                <div class="info">
+                    <h3>@p.Nombre</h3>
+                    <p>@p.Descripcion</p>
+                    <div class="fila">
+                        <strong>$@p.Precio.ToString("0.00")</strong>
+                        <button class="sumar" aria-label="Personalizar @p.Nombre" data-abrir="item-@p.Id"><svg><use href="/iconos.svg#mas"/></svg></button>
+                    </div>
+                </div>
+            </article>
+            <partial name="_Personalizar" model="p"/>
+        }
+    </div>
+    <div class="vacio" id="sin-resultados" hidden role="status">
+        <h3>No encontramos ese plato</h3><p>Prueba con otra palabra o categoría.</p>
+        <button id="limpiar" class="boton">Ver todo el menú</button>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="vacio"><h3>Estamos preparando la carta</h3><p>Vuelve más tarde para ver los platos disponibles.</p></div>
+    }
+</section>
+<noscript>Activa JavaScript para filtrar y personalizar los productos.</noscript>
+<a class="flotante boton" href="/carrito" hidden><svg><use href="/iconos.svg#bolsa"/></svg> Ver mi pedido <b data-unidades></b></a>

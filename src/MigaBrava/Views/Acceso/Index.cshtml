@@ -1,0 +1,11 @@
+@{ ViewData["Title"] = "Acceso"; }
+<form action="/acceso" method="post" asp-antiforgery="true" class="panel campos acceso">
+    <input type="hidden" name="returnUrl" value="@Context.Request.Query["ReturnUrl"]"/>
+    <img src="/marca.svg" width="54" alt=""/>
+    <h1>Acceso del equipo</h1>
+    <div asp-validation-summary="All" role="alert"></div>
+    <label>Usuario<input required name="usuario" autocomplete="username" maxlength="50"/></label>
+    <label>Contraseña<input required type="password" name="clave" autocomplete="current-password" maxlength="128"/></label>
+    <button class="boton">Iniciar sesión</button>
+    <a class="enlace" href="/">Volver al menú</a>
+</form>

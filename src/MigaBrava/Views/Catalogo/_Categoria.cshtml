@@ -1,0 +1,7 @@
+@model Categoria
+<form method="post" asp-antiforgery="true" action="/admin/categoria" class="campos horizontal">
+    <input type="hidden" name="id" value="@Model.Id"/>
+    <label>Nombre<input name="nombre" maxlength="50" required value="@Model.Nombre"/></label>
+    <label>Descripción (opcional)<input name="descripcion" maxlength="200" value="@Model.Descripcion"/></label>
+    <button class="boton">Guardar categoría</button>
+</form>

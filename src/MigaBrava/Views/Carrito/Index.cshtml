@@ -1,0 +1,37 @@
+@model Cesta
+@{ ViewData["Title"] = "Mi pedido"; }
+<div class="encabezado"><a href="/#menu">← Seguir explorando</a><h1>Mi pedido</h1></div>
+@if (Model.Cantidad == 0)
+{
+    <div class="vacio panel"><img src="/marca.svg" alt="" width="70"/><h2>Tu bolsa está vacía</h2><p>Agrega tu primer plato para empezar.</p><a class="boton" href="/#menu">Ver el menú</a></div>
+}
+else
+{
+    <div class="columnas">
+        <section class="panel">
+            @foreach (var item in Model.Lineas)
+            {
+                <article class="linea">
+                    <img src="@item.Imagen" alt=""/>
+                    <div><h3>@item.Nombre</h3><p>@item.Opciones</p><small>$@item.Unitario.ToString("0.00") por unidad</small></div>
+                    <strong>$@item.Subtotal.ToString("0.00")</strong>
+                    <form class="fila" method="post" action="/carrito/cambiar" asp-antiforgery="true">
+                        <input type="hidden" name="id" value="@item.Id"/>
+                        <div class="contador">
+                            <button aria-label="Restar @item.Nombre" name="cantidad" value="@(item.Seleccion.Cantidad - 1)" disabled="@(item.Seleccion.Cantidad <= 1)">−</button>
+                            <b>@item.Seleccion.Cantidad</b>
+                            <button aria-label="Sumar @item.Nombre" name="cantidad" value="@(item.Seleccion.Cantidad + 1)" disabled="@(item.Seleccion.Cantidad >= 20)">+</button>
+                        </div>
+                        <button class="enlace" name="cantidad" value="0">Quitar</button>
+                    </form>
+                </article>
+            }
+            <form method="post" asp-antiforgery="true" action="/carrito/vaciar" data-confirmar="¿Vaciar todo el carrito?"><button class="enlace">Vaciar bolsa</button></form>
+        </section>
+        <aside class="panel resumen">
+            <h2>Resumen</h2><p>@Model.Cantidad @(Model.Cantidad == 1 ? "unidad" : "unidades")</p>
+            <div class="fila total"><span>Total</span><strong>$@Model.Total.ToString("0.00")</strong></div>
+            <a href="/confirmar" class="boton">Continuar <svg><use href="/iconos.svg#flecha"/></svg></a>
+        </aside>
+    </div>
+}

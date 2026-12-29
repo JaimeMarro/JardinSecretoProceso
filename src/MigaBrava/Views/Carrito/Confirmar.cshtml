@@ -1,0 +1,48 @@
+@model Confirmacion
+@inject Carrito Carrito
+@inject Horario Horario
+@inject IConfiguration Config
+@{ ViewData["Title"] = "Confirmar pedido"; }
+<div class="encabezado"><a href="/carrito">← Volver a mi pedido</a><h1>Finaliza tu pedido</h1></div>
+@if (Config.GetValue<bool>("Tienda:Demo"))
+{
+    <p class="aviso">Modo de prueba. Usa datos ficticios. El pedido se guarda en la demostración y no genera cobros ni entregas reales.</p>
+}
+<form method="post" asp-antiforgery="true" action="/confirmar" class="columnas">
+    <input type="hidden" asp-for="Clave"/>
+    <section class="panel campos">
+        <h2>Entrega y contacto</h2>
+        <div asp-validation-summary="All" role="alert"></div>
+        <label>¿Cómo quieres recibirlo?
+            <select asp-for="Entrega" required>
+                <option value="Recoger">Pasar a recoger</option>
+                <option value="Restaurante">Comer en el local</option>
+                <option value="Domicilio">A domicilio</option>
+            </select>
+        </label>
+        <label id="domicilio">Dirección y referencias
+            <textarea asp-for="Direccion" minlength="8" maxlength="250" autocomplete="street-address"></textarea>
+        </label>
+        <label>Fecha y hora en El Salvador
+            <select asp-for="Turno" required>
+                @foreach (var (id, fecha) in Horario.Turnos())
+                {
+                    <option value="@id">@Horario.Fecha(fecha)</option>
+                }
+            </select>
+        </label>
+        <label>Nombre<input asp-for="Nombre" autocomplete="name" required minlength="2" maxlength="80"/></label>
+        <label>Teléfono<input asp-for="Telefono" autocomplete="tel-national" type="tel" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" required placeholder="8 dígitos"/></label>
+        <label>Notas para cocina (opcional)<textarea asp-for="Nota" maxlength="250" placeholder="Por ejemplo, sin cebolla"></textarea></label>
+    </section>
+    <aside class="panel resumen">
+        <h2>Resumen</h2>
+        @foreach (var linea in Carrito.Actual.Lineas)
+        {
+            <div class="desglose"><div class="fila"><span>@linea.Seleccion.Cantidad × @linea.Nombre</span><b>$@linea.Subtotal.ToString("0.00")</b></div><small>@linea.Opciones</small></div>
+        }
+        <div class="fila total"><span>Total</span><strong>$@Carrito.Actual.Total.ToString("0.00")</strong></div>
+        <p>Sin cargo de envío. Tus datos se guardan con el pedido para atenderlo. No hay pago en línea.</p>
+        <button class="boton">Confirmar pedido</button>
+    </aside>
+</form>

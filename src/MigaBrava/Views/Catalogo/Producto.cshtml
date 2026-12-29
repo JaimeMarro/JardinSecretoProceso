@@ -1,0 +1,53 @@
+@model Edicion
+@{ ViewData["Title"] = Model.Id == 0 ? "Nuevo producto" : "Editar producto"; }
+<div class="encabezado"><a href="/admin/catalogo">← Volver al catálogo</a><h1>@ViewData["Title"]</h1></div>
+<div class="columnas edicion">
+    <div class="panel">
+        <form method="post" asp-antiforgery="true" action="/admin/producto" enctype="multipart/form-data" class="campos">
+            <input asp-for="Id" type="hidden"/>
+            <input asp-for="Version" type="hidden"/>
+            <div asp-validation-summary="All" role="alert"></div>
+            <label>Nombre<input asp-for="Nombre" maxlength="80" required/></label>
+            <label>Descripción<textarea asp-for="Descripcion" maxlength="300" required></textarea></label>
+            <label>Categoría<select asp-for="CategoriaId" required>
+                <option value="">Selecciona una categoría</option>
+                @foreach (var c in Model.Categorias) { <option value="@c.Id">@c.Nombre</option> }
+            </select></label>
+            <label>Precio en USD<input asp-for="Precio" type="number" min="0.01" max="99999" step="0.01" required/></label>
+            <label class="fila"><input asp-for="Disponible"/> Mostrar en el menú</label>
+            @if (Model.Original != null) { <img class="previa" src="@Model.Original.Imagen" alt="Foto actual"/> }
+            <label>Foto opcional · JPG, PNG o WebP de hasta 2 MB
+                <input asp-for="Archivo" type="file" accept="image/jpeg,image/png,image/webp"/></label>
+            <button class="boton">Guardar producto</button>
+        </form>
+        @if (Model.Id != 0)
+        {
+            <form method="post" asp-antiforgery="true" action="/admin/producto/@Model.Id/eliminar" data-confirmar="¿Eliminar el producto, sus sabores y sus extras?">
+                <button class="enlace">Eliminar producto</button>
+            </form>
+        }
+    </div>
+    <section class="panel">
+        <h2>Sabores y extras</h2>
+        @if (Model.Original == null)
+        {
+            <p>Guarda el producto para añadir sus opciones.</p>
+        }
+        else
+        {
+            <p>El cliente elige un sabor y puede sumar extras. Los precios se añaden al importe base. Guarda cada cambio por separado.</p>
+            @foreach (var o in Model.Original.Opciones.OrderBy(o => o.Tipo).ThenBy(o => o.Id))
+            {
+                <details class="categoria">
+                    <summary>@o.Tipo · @o.Nombre (+$@o.Precio.ToString("0.00"))</summary>
+                    <partial name="_Opcion" model="o"/>
+                    <form method="post" asp-antiforgery="true" action="/admin/opcion/@o.Id/eliminar" data-confirmar="¿Eliminar esta opción?">
+                        <button class="enlace">Eliminar opción</button>
+                    </form>
+                </details>
+            }
+            <h3>Nueva opción</h3>
+            <partial name="_Opcion" model="@(new Opcion { ProductoId = Model.Id })"/>
+        }
+    </section>
+</div>

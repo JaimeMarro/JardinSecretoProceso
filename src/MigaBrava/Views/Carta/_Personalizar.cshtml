@@ -1,0 +1,44 @@
+@model Producto
+@{
+    var sabores = Model.Opciones.Where(o => o.Tipo == TipoOpcion.Sabor).OrderBy(o => o.Precio).ThenBy(o => o.Id).ToList();
+    var extras = Model.Opciones.Where(o => o.Tipo == TipoOpcion.Extra).OrderBy(o => o.Id).ToList();
+}
+<dialog class="producto" id="item-@Model.Id" aria-labelledby="nombre-@Model.Id">
+    <button class="cerrar" data-cerrar aria-label="Cerrar">×</button>
+    <img loading="lazy" src="@Model.Imagen" alt=""/>
+    <form method="post" asp-antiforgery="true" action="/carrito/agregar" data-base="@((int)(Model.Precio * 100))">
+        <input type="hidden" name="productoId" value="@Model.Id"/>
+        <div class="opciones">
+            <h2 id="nombre-@Model.Id">@Model.Nombre</h2><p>@Model.Descripcion</p>
+            @if (sabores.Count > 0)
+            {
+                <fieldset><legend>Elige un sabor</legend>
+                @foreach (var o in sabores)
+                {
+                    <label><input type="radio" name="saborId" value="@o.Id" required checked="@(o == sabores[0])" data-precio="@((int)(o.Precio * 100))"/>
+                        @o.Nombre <small>@(o.Precio == 0 ? "Incluido" : $"+${o.Precio:0.00}")</small></label>
+                }
+                </fieldset>
+            }
+            @if (extras.Count > 0)
+            {
+                <fieldset><legend>Extras opcionales</legend>
+                @foreach (var o in extras)
+                {
+                    <label><input type="checkbox" name="extras" value="@o.Id" data-precio="@((int)(o.Precio * 100))"/>
+                        @o.Nombre <small>+$@o.Precio.ToString("0.00")</small></label>
+                }
+                </fieldset>
+            }
+            <div role="alert" class="error"></div>
+        </div>
+        <div class="fila elegir">
+            <div class="contador">
+                <button type="button" data-paso="-1" aria-label="Restar una unidad">−</button>
+                <input type="number" name="cantidad" readonly value="1" aria-label="Cantidad"/>
+                <button type="button" data-paso="1" aria-label="Sumar una unidad">+</button>
+            </div>
+            <button class="boton" type="submit">Agregar <output aria-live="polite"></output></button>
+        </div>
+    </form>
+</dialog>

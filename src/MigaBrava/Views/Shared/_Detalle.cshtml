@@ -1,0 +1,9 @@
+@model Pedido
+@foreach (var d in Model.Detalles.OrderBy(d => d.Id))
+{
+    <div class="desglose">
+        <div class="fila"><strong>@d.Cantidad × @d.Producto</strong><span>$@d.Subtotal.ToString("0.00")</span></div>
+        <small>@d.Opciones</small>
+    </div>
+}
+@if (!string.IsNullOrWhiteSpace(Model.Nota)) { <p><b>Notas</b> · @Model.Nota</p> }

@@ -1,0 +1,16 @@
+@model Pedido
+@{ ViewData["Title"] = $"Pedido #{Model.Id}"; }
+<section class="panel recibo">
+    <span class="estado">@Model.Estado</span>
+    <h1>Pedido #@Model.Id</h1>
+    <p>@Model.Modalidad · @Horario.Fecha(Model.Programado)</p>
+    @if (Model.Estado == Estado.Pendiente) { <p>Recibimos tu pedido. Está pendiente de aceptación en cocina.</p> }
+    <partial name="_Detalle" model="Model"/>
+    <div class="fila total"><span>Total</span><strong>$@Model.Total.ToString("0.00")</strong></div>
+    <div class="campos">
+        <a href="/mi-pedido" class="boton">Actualizar estado</a>
+        @if (ViewBag.WhatsApp != null) { <a href="@ViewBag.WhatsApp" target="_blank" rel="noopener noreferrer" class="boton contorno">Consultar por WhatsApp</a> }
+        <a href="/#menu" class="enlace">Volver al menú</a>
+        <small>El seguimiento de tu último pedido está disponible durante esta sesión.</small>
+    </div>
+</section>
